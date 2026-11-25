@@ -32,10 +32,24 @@ export default function LoginPage() {
     }
   };
 
-  // Quick Demo Bypass for local development
-  const handleDemoLogin = (role) => {
-    // Navigate straight to dashboard in dev mode
-    navigate('/admin');
+  // Quick Demo Login: fills credentials and logs in directly
+  const handleDemoLogin = async (role) => {
+    setIsLoading(true);
+    setErrorMessage('');
+    const demoEmail = role === 'admin' ? 'admin@restaurant.com' : 'cashier@restaurant.com';
+    const demoPassword = 'admin123456';
+    setEmail(demoEmail);
+    setPassword(demoPassword);
+
+    try {
+      await login(demoEmail, demoPassword);
+      navigate(from, { replace: true });
+    } catch (err) {
+      console.error('Demo login error:', err);
+      setErrorMessage(err.message || 'فشل تسجيل الدخول التلقائي');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (

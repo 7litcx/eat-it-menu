@@ -43,7 +43,7 @@ export function AuthProvider({ children }) {
     };
   }, []);
 
-  const fetchProfile = async (userId) => {
+  const fetchProfile = async (userId, userObj = null) => {
     try {
       const { data, error } = await supabase
         .from('profiles')
@@ -53,6 +53,14 @@ export function AuthProvider({ children }) {
 
       if (!error && data) {
         setProfile(data);
+      } else {
+        const u = userObj || user;
+        setProfile({
+          id: userId,
+          full_name: u?.user_metadata?.full_name || 'موظف النظام',
+          role: u?.user_metadata?.role || (u?.email?.includes('admin') ? 'admin' : 'cashier'),
+          is_active: true,
+        });
       }
     } catch (err) {
       console.error('Error loading profile:', err);
@@ -65,6 +73,10 @@ export function AuthProvider({ children }) {
       password,
     });
     if (error) throw error;
+    if (data?.user) {
+      setUser(data.user);
+      await fetchProfile(data.user.id, data.user);
+    }
     return data;
   };
 
