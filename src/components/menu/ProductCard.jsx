@@ -1,38 +1,38 @@
 import React from 'react';
-import { Plus, Star } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { formatPrice } from '../../utils/formatters';
 
-export default function ProductCard({ product, onSelect }) {
+export default function ProductCard({ product, onSelect, index = 0 }) {
   const hasOptions = product?.product_option_groups && product.product_option_groups.length > 0;
 
   return (
     <div
       onClick={() => onSelect(product)}
-      className="group relative bg-white rounded-2xl border border-gray-100 shadow-xs hover:shadow-lg transition-all duration-300 overflow-hidden flex flex-col cursor-pointer hover:-translate-y-0.5"
+      style={{ animationDelay: `${index * 60}ms` }}
+      className="group relative bg-[#15171c] rounded-2xl border border-white/5 hover:border-primary-500/40 shadow-lg hover:shadow-2xl hover:shadow-primary-500/10 transition-all duration-300 ease-out overflow-hidden flex flex-col cursor-pointer hover:-translate-y-1.5 animate-fade-in-up"
     >
       {/* Product Image */}
-      <div className="relative h-48 w-full bg-gray-100 overflow-hidden shrink-0">
+      <div className="relative h-48 w-full bg-[#1b1e24] overflow-hidden shrink-0">
         {product.image_url ? (
           <img
             src={product.image_url}
             alt={product.name}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-500 ease-out"
             loading="lazy"
             onError={(e) => {
               e.target.style.display = 'none';
             }}
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center text-gray-300">
-            لا توجد صورة
+          <div className="w-full h-full flex items-center justify-center text-gray-600 text-xs font-bold">
+            Eat it
           </div>
         )}
 
-        {/* Featured Badge */}
+        {/* Featured Tag (Clean & Punchy) */}
         {product.is_featured && (
-          <div className="absolute top-2.5 right-2.5 bg-amber-500/95 text-white text-[11px] font-bold px-2.5 py-1 rounded-full flex items-center space-x-1 space-x-reverse shadow-xs backdrop-blur-xs">
-            <Star className="w-3 h-3 fill-current" />
-            <span>مميز</span>
+          <div className="absolute top-2.5 right-2.5 bg-primary-500 text-white text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md shadow-md backdrop-blur-md">
+            مميز
           </div>
         )}
       </div>
@@ -40,31 +40,32 @@ export default function ProductCard({ product, onSelect }) {
       {/* Content */}
       <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
         <div>
-          <h3 className="font-bold text-gray-900 text-base group-hover:text-primary-600 transition-colors line-clamp-1">
+          <h3 className="font-black text-white text-base group-hover:text-primary-500 transition-colors line-clamp-1">
             {product.name}
           </h3>
           {product.description && (
-            <p className="text-gray-500 text-xs mt-1 line-clamp-2 leading-relaxed">
+            <p className="text-gray-400 text-xs mt-1.5 line-clamp-2 leading-relaxed">
               {product.description}
             </p>
           )}
         </div>
 
         {/* Price & Action */}
-        <div className="flex items-center justify-between pt-2 border-t border-gray-50">
+        <div className="flex items-center justify-between pt-3 border-t border-white/5">
           <div>
-            <span className="text-xs text-gray-400 block font-normal">السعر</span>
-            <span className="font-extrabold text-gray-900 text-base text-primary-600">
+            <span className="text-[10px] text-gray-500 block font-semibold">السعر</span>
+            <span className="font-black text-primary-500 text-lg tracking-tight">
               {formatPrice(product.price)}
             </span>
           </div>
 
           <button
             type="button"
-            className="p-2.5 rounded-xl bg-orange-50 text-primary-600 hover:bg-primary-500 hover:text-white transition-all shadow-xs group-hover:bg-primary-500 group-hover:text-white"
+            className="p-2.5 rounded-xl bg-primary-500/10 text-primary-500 hover:bg-primary-500 hover:text-white group-hover:bg-primary-500 group-hover:text-white transition-all duration-200 active:scale-90 shadow-sm"
             title={hasOptions ? 'تخصيص وإضافة' : 'إضافة إلى السلة'}
+            aria-label="إضافة إلى السلة"
           >
-            <Plus className="w-4 h-4 stroke-[2.5]" />
+            <Plus className="w-4 h-4 stroke-[3]" />
           </button>
         </div>
       </div>
