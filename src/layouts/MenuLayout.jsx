@@ -41,6 +41,7 @@ export default function MenuLayout() {
               onClick={() => setIsCartOpen(true)}
               className="relative p-2.5 rounded-2xl bg-orange-50 hover:bg-orange-100 text-primary-600 transition-colors"
               title="سلة الطلبات"
+              aria-label="سلة الطلبات"
             >
               <ShoppingBag className="w-5 h-5" />
               {totalQuantity > 0 && (

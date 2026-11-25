@@ -11,13 +11,16 @@ export default function ProductCard({ product, onSelect }) {
       className="group relative bg-white rounded-2xl border border-gray-100 shadow-xs hover:shadow-lg transition-all duration-300 overflow-hidden flex flex-col cursor-pointer hover:-translate-y-0.5"
     >
       {/* Product Image */}
-      <div className="relative aspect-4/3 w-full bg-gray-100 overflow-hidden">
+      <div className="relative h-48 w-full bg-gray-100 overflow-hidden shrink-0">
         {product.image_url ? (
           <img
             src={product.image_url}
             alt={product.name}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
             loading="lazy"
+            onError={(e) => {
+              e.target.style.display = 'none';
+            }}
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center text-gray-300">

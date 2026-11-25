@@ -36,6 +36,9 @@ export default function CategoryList({ categories, selectedCategoryId, onSelectC
                   src={cat.image_url}
                   alt={cat.name}
                   className="w-5 h-5 rounded-full object-cover"
+                  onError={(e) => {
+                    e.target.style.display = 'none';
+                  }}
                 />
               ) : null}
               <span>{cat.name}</span>
