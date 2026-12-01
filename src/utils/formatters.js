@@ -1,12 +1,14 @@
 /**
- * Formats a numeric price into a formatted string with currency
+ * Formats a numeric price into a formatted string with currency (matching the design: 45 ريال)
  * @param {number|string} price 
  * @param {string} currency 
  * @returns {string}
  */
-export function formatPrice(price, currency = 'ر.س') {
+export function formatPrice(price, currency = 'ريال') {
   const num = Number(price) || 0;
-  return `${num.toFixed(2)} ${currency}`;
+  // Format without unnecessary decimal trailing zeroes if integer (e.g. 45 ريال)
+  const formatted = num % 1 === 0 ? num.toString() : num.toFixed(2);
+  return `${formatted} ${currency}`;
 }
 
 /**

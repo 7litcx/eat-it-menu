@@ -2,16 +2,14 @@ import React, { useState, useEffect } from 'react';
 import { ordersService } from '../../services/orders.service';
 import OrderCard from '../../components/dashboard/OrderCard';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
-import { Volume2, VolumeX, RefreshCw, Filter } from 'lucide-react';
+import { Volume2, VolumeX, RefreshCw, Filter, Inbox } from 'lucide-react';
+import { useNotification } from '../../contexts/NotificationContext';
 
 const STATUS_FILTERS = [
   { key: 'all', label: 'جميع الحالات' },
-  { key: 'pending', label: 'جديد (انتظار)' },
-  { key: 'confirmed', label: 'مقبول' },
-  { key: 'preparing', label: 'قيد التحضير' },
-  { key: 'ready', label: 'جاهز' },
-  { key: 'completed', label: 'مكتمل' },
-  { key: 'cancelled', label: 'ملغي' },
+  { key: 'pending', label: 'طلب جديد' },
+  { key: 'confirmed', label: 'تم قبول الطلب' },
+  { key: 'completed', label: 'تم تسليم الطلب' },
 ];
 
 const PAYMENT_FILTERS = [
@@ -20,20 +18,18 @@ const PAYMENT_FILTERS = [
   { key: 'paid', label: 'مدفوع' },
 ];
 
-// Browser Web Audio API Chime for incoming orders
 function playOrderChime() {
   try {
     const AudioContext = window.AudioContext || window.webkitAudioContext;
     if (!AudioContext) return;
     const ctx = new AudioContext();
-
     const now = ctx.currentTime;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
 
     osc.type = 'sine';
-    osc.frequency.setValueAtTime(587.33, now); // D5
-    osc.frequency.setValueAtTime(880.0, now + 0.15); // A5
+    osc.frequency.setValueAtTime(587.33, now);
+    osc.frequency.setValueAtTime(880.0, now + 0.15);
 
     gain.gain.setValueAtTime(0, now);
     gain.gain.linearRampToValueAtTime(0.3, now + 0.05);
@@ -50,6 +46,7 @@ function playOrderChime() {
 }
 
 export default function OrdersPage() {
+  const { notify } = useNotification();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedStatus, setSelectedStatus] = useState('all');
@@ -63,9 +60,12 @@ export default function OrdersPage() {
         status: selectedStatus,
         paymentStatus: selectedPayment,
       });
-      setOrders(data);
+      // Filter out cancelled / test orders so list is clean
+      const activeOnly = (data || []).filter((o) => o.status !== 'cancelled');
+      setOrders(activeOnly);
     } catch (err) {
-      console.warn('Using local orders state');
+      console.warn('Failed to fetch orders:', err);
+      setOrders([]);
     } finally {
       setLoading(false);
     }
@@ -77,12 +77,20 @@ export default function OrdersPage() {
     // Subscribe to realtime orders
     const unsubscribe = ordersService.subscribeToOrders(
       (newOrder) => {
-        if (soundEnabled) playOrderChime();
-        setOrders((prev) => [newOrder, ...prev]);
+        if (newOrder.status !== 'cancelled') {
+          if (soundEnabled) playOrderChime();
+          notify.info(
+            `طلب جديد رقم #${newOrder.order_number} (طاولة ${newOrder.table_number})`,
+            'وصل طلب جديد!'
+          );
+          setOrders((prev) => [newOrder, ...prev.filter((o) => o.id !== newOrder.id)]);
+        }
       },
       (updatedOrder) => {
         setOrders((prev) =>
-          prev.map((o) => (o.id === updatedOrder.id ? { ...o, ...updatedOrder } : o))
+          prev
+            .map((o) => (o.id === updatedOrder.id ? { ...o, ...updatedOrder } : o))
+            .filter((o) => o.status !== 'cancelled')
         );
       }
     );
@@ -96,10 +104,14 @@ export default function OrdersPage() {
     try {
       await ordersService.updateOrderStatus(orderId, newStatus);
       setOrders((prev) =>
-        prev.map((o) => (o.id === orderId ? { ...o, status: newStatus } : o))
+        prev
+          .map((o) => (o.id === orderId ? { ...o, status: newStatus } : o))
+          .filter((o) => o.status !== 'cancelled')
       );
-    } catch (e) {
-      console.error(e);
+      notify.success('تم تحديث حالة الطلب بنجاح');
+    } catch (err) {
+      console.error('Failed to update order status:', err);
+      notify.error('تعذر تحديث حالة الطلب');
     }
   };
 
@@ -109,18 +121,22 @@ export default function OrdersPage() {
       setOrders((prev) =>
         prev.map((o) => (o.id === orderId ? { ...o, payment_status: newPaymentStatus } : o))
       );
-    } catch (e) {
-      console.error(e);
+      notify.success(newPaymentStatus === 'paid' ? 'تم تسجيل السداد بنجاح' : 'تم تغيير حالة السداد');
+    } catch (err) {
+      console.error('Failed to update payment status:', err);
+      notify.error('تعذر تحديث حالة السداد');
     }
   };
 
   return (
-    <div className="space-y-6">
-      {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="space-y-6 animate-fade-in font-cairo">
+      {/* 1. Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-white/5">
         <div>
-          <h2 className="text-2xl font-black text-gray-900">إدارة ومتابعة الطلبات المباشرة</h2>
-          <p className="text-xs text-gray-500 mt-1">
+          <h1 className="text-xl sm:text-2xl font-black text-white">
+            إدارة ومتابعة الطلبات المباشرة
+          </h1>
+          <p className="text-xs sm:text-sm text-gray-400 mt-1">
             استقبال الطلبات لحظة بلحظة وتحديث حالتها وتسجيل الدفع عند الكاشير.
           </p>
         </div>
@@ -131,13 +147,13 @@ export default function OrdersPage() {
             onClick={() => setSoundEnabled(!soundEnabled)}
             className={`p-2.5 rounded-xl border text-xs font-bold flex items-center space-x-1.5 space-x-reverse transition-colors ${
               soundEnabled
-                ? 'bg-orange-50 border-orange-200 text-primary-600'
-                : 'bg-gray-100 border-gray-200 text-gray-500'
+                ? 'bg-primary-500/15 border-primary-500/30 text-primary-400'
+                : 'bg-[#14161b] border-white/10 text-gray-400'
             }`}
             title={soundEnabled ? 'تعطيل التنبيه الصوتي' : 'تفعيل التنبيه الصوتي'}
           >
             {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
-            <span className="hidden md:inline">
+            <span className="hidden sm:inline">
               {soundEnabled ? 'التنبيه الصوتي مفعل' : 'التنبيه الصوتي معطل'}
             </span>
           </button>
@@ -145,7 +161,7 @@ export default function OrdersPage() {
           {/* Refresh Button */}
           <button
             onClick={fetchOrders}
-            className="p-2.5 rounded-xl border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 transition-colors"
+            className="p-2.5 rounded-xl border border-white/10 bg-[#14161b] text-gray-300 hover:text-white hover:bg-[#1a1d24] transition-colors"
             title="تحديث القائمة"
           >
             <RefreshCw className="w-4 h-4" />
@@ -153,10 +169,10 @@ export default function OrdersPage() {
         </div>
       </div>
 
-      {/* Filter Tabs */}
-      <div className="bg-white rounded-2xl border border-gray-100 p-4 space-y-3">
-        <div className="flex items-center space-x-2 space-x-reverse text-xs font-bold text-gray-500">
-          <Filter className="w-3.5 h-3.5" />
+      {/* 2. Filter Tabs */}
+      <div className="bg-[#14161b] rounded-2xl border border-white/5 p-4 space-y-3 shadow-lg">
+        <div className="flex items-center space-x-2 space-x-reverse text-xs font-bold text-gray-400">
+          <Filter className="w-3.5 h-3.5 text-primary-500" />
           <span>تصفية حسب الحالة:</span>
         </div>
 
@@ -165,10 +181,10 @@ export default function OrdersPage() {
             <button
               key={filter.key}
               onClick={() => setSelectedStatus(filter.key)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all ${
                 selectedStatus === filter.key
-                  ? 'bg-primary-500 text-white shadow-xs'
-                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                  ? 'bg-primary-500 text-white shadow-md shadow-primary-500/20'
+                  : 'bg-[#1c1f26] text-gray-300 hover:bg-[#252933] hover:text-white border border-white/5'
               }`}
             >
               {filter.label}
@@ -176,16 +192,16 @@ export default function OrdersPage() {
           ))}
         </div>
 
-        <div className="flex items-center space-x-2 space-x-reverse pt-2 border-t border-gray-100 text-xs">
-          <span className="font-bold text-gray-500">حالة السداد:</span>
+        <div className="flex items-center space-x-2 space-x-reverse pt-2.5 border-t border-white/5 text-xs">
+          <span className="font-bold text-gray-400">حالة السداد:</span>
           {PAYMENT_FILTERS.map((pFilter) => (
             <button
               key={pFilter.key}
               onClick={() => setSelectedPayment(pFilter.key)}
-              className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors ${
+              className={`px-3 py-1 rounded-lg text-xs font-bold transition-colors ${
                 selectedPayment === pFilter.key
-                  ? 'bg-slate-800 text-white'
-                  : 'text-gray-500 hover:bg-gray-100'
+                  ? 'bg-white text-gray-900 font-black'
+                  : 'text-gray-400 hover:text-white hover:bg-white/5'
               }`}
             >
               {pFilter.label}
@@ -194,13 +210,22 @@ export default function OrdersPage() {
         </div>
       </div>
 
-      {/* Orders Grid */}
+      {/* 3. Orders Grid (Empty state when no orders) */}
       {loading ? (
-        <LoadingSpinner text="جاري تحميل الطلبات..." />
+        <div className="py-20 flex justify-center">
+          <LoadingSpinner text="جاري تحديث الطلبات..." />
+        </div>
       ) : orders.length === 0 ? (
-        <div className="text-center py-16 bg-white rounded-3xl border border-gray-100">
-          <h3 className="text-base font-bold text-gray-900">لا توجد طلبات في هذا التصنيف</h3>
-          <p className="text-xs text-gray-500 mt-1">ستظهر الطلبات الجديدة هنا فور إرسالها من العملاء.</p>
+        <div className="text-center py-24 bg-[#14161b] rounded-3xl border border-white/5 p-8 space-y-4 max-w-xl mx-auto my-6">
+          <div className="w-16 h-16 bg-[#1a1d24] rounded-2xl flex items-center justify-center mx-auto text-gray-400 border border-white/5">
+            <Inbox className="w-8 h-8 text-primary-500" />
+          </div>
+          <div className="space-y-1">
+            <h3 className="text-base sm:text-lg font-black text-white">لا توجد طلبات جديدة حالياً</h3>
+            <p className="text-xs text-gray-400 max-w-sm mx-auto leading-relaxed">
+              صفحة الطلبات فارغة حالياً. ستظهر الطلبات الجديدة هنا فور قيام العملاء بإرسال طلباتهم من المنيو.
+            </p>
+          </div>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">

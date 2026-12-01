@@ -7,7 +7,6 @@ import {
   Tags,
   SlidersHorizontal,
   BarChart3,
-  Settings,
   Users,
   LogOut,
   Utensils,
@@ -27,7 +26,6 @@ export default function Sidebar({ isOpen, onClose }) {
           { name: 'التصنيفات', path: '/admin/categories', icon: Tags },
           { name: 'مجموعات الإضافات', path: '/admin/options', icon: SlidersHorizontal },
           { name: 'التقارير والإحصائيات', path: '/admin/reports', icon: BarChart3 },
-          { name: 'إعدادات المطعم', path: '/admin/settings', icon: Settings },
           { name: 'إدارة الموظفين', path: '/admin/staff', icon: Users },
         ]
       : []),

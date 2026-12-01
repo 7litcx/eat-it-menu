@@ -6,12 +6,29 @@ export const ordersService = {
    * @param {Object} orderPayload { table_number, notes, items: [{ product_id, quantity, notes, option_ids: [] }] }
    */
   async submitOrder({ tableNumber, notes, items }) {
-    const formattedItems = items.map((item) => ({
-      product_id: item.product.id,
-      quantity: item.quantity,
-      notes: item.notes || '',
-      option_ids: (item.selectedOptions || []).map((opt) => opt.id),
-    }));
+    const isUUID = (str) => typeof str === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(str);
+
+    const formattedItems = items.map((item) => {
+      const validOptionIds = (item.selectedOptions || [])
+        .map((opt) => opt.id)
+        .filter(isUUID);
+
+      const nonUuidOptionNames = (item.selectedOptions || [])
+        .filter((opt) => !isUUID(opt.id))
+        .map((opt) => opt.name)
+        .join('، ');
+
+      const combinedNotes = [item.notes, nonUuidOptionNames ? `إضافات: ${nonUuidOptionNames}` : '']
+        .filter(Boolean)
+        .join(' | ');
+
+      return {
+        product_id: item.product.id,
+        quantity: item.quantity,
+        notes: combinedNotes,
+        option_ids: validOptionIds,
+      };
+    });
 
     // Call atomic Postgres function
     const { data, error } = await supabase.rpc('create_order_atomic', {

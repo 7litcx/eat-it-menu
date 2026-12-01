@@ -3,10 +3,10 @@ import React from 'react';
 const statusConfigs = {
   // Order status
   pending: { label: 'طلب جديد', bg: 'bg-amber-500/15', text: 'text-amber-400', border: 'border-amber-500/25' },
-  confirmed: { label: 'تم القبول', bg: 'bg-blue-500/15', text: 'text-blue-400', border: 'border-blue-500/25' },
-  preparing: { label: 'قيد التحضير', bg: 'bg-indigo-500/15', text: 'text-indigo-400', border: 'border-indigo-500/25' },
-  ready: { label: 'جاهز للاستلام', bg: 'bg-emerald-500/15', text: 'text-emerald-400', border: 'border-emerald-500/25' },
-  completed: { label: 'تم التسليم', bg: 'bg-gray-500/15', text: 'text-gray-400', border: 'border-gray-500/25' },
+  confirmed: { label: 'تم قبول الطلب', bg: 'bg-blue-500/15', text: 'text-blue-400', border: 'border-blue-500/25' },
+  preparing: { label: 'تم قبول الطلب', bg: 'bg-blue-500/15', text: 'text-blue-400', border: 'border-blue-500/25' },
+  ready: { label: 'تم قبول الطلب', bg: 'bg-blue-500/15', text: 'text-blue-400', border: 'border-blue-500/25' },
+  completed: { label: 'تم تسليم الطلب', bg: 'bg-emerald-500/15', text: 'text-emerald-400', border: 'border-emerald-500/25' },
   cancelled: { label: 'ملغي', bg: 'bg-rose-500/15', text: 'text-rose-400', border: 'border-rose-500/25' },
 
   // Payment status

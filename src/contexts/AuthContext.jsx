@@ -8,14 +8,47 @@ export function AuthProvider({ children }) {
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
 
+  const fetchProfile = async (userId, userObj = null) => {
+    try {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', userId)
+        .single();
+
+      if (!error && data) {
+        if (data.is_active === false) {
+          await supabase.auth.signOut();
+          setUser(null);
+          setProfile(null);
+          return null;
+        }
+        setProfile(data);
+        return data;
+      } else {
+        const u = userObj || user;
+        const fallback = {
+          id: userId,
+          full_name: u?.user_metadata?.full_name || 'موظف النظام',
+          role: u?.user_metadata?.role || (u?.email?.includes('admin') ? 'admin' : 'cashier'),
+          is_active: true,
+        };
+        setProfile(fallback);
+        return fallback;
+      }
+    } catch (err) {
+      console.error('Error loading profile:', err);
+      return null;
+    }
+  };
+
   useEffect(() => {
-    // Check initial session
     const getInitialSession = async () => {
       try {
         const { data: { session } } = await supabase.auth.getSession();
         if (session?.user) {
           setUser(session.user);
-          await fetchProfile(session.user.id);
+          await fetchProfile(session.user.id, session.user);
         }
       } catch (error) {
         console.error('Error fetching session:', error);
@@ -26,11 +59,10 @@ export function AuthProvider({ children }) {
 
     getInitialSession();
 
-    // Listen for auth state changes
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
       if (session?.user) {
         setUser(session.user);
-        await fetchProfile(session.user.id);
+        await fetchProfile(session.user.id, session.user);
       } else {
         setUser(null);
         setProfile(null);
@@ -43,30 +75,6 @@ export function AuthProvider({ children }) {
     };
   }, []);
 
-  const fetchProfile = async (userId, userObj = null) => {
-    try {
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('id', userId)
-        .single();
-
-      if (!error && data) {
-        setProfile(data);
-      } else {
-        const u = userObj || user;
-        setProfile({
-          id: userId,
-          full_name: u?.user_metadata?.full_name || 'موظف النظام',
-          role: u?.user_metadata?.role || (u?.email?.includes('admin') ? 'admin' : 'cashier'),
-          is_active: true,
-        });
-      }
-    } catch (err) {
-      console.error('Error loading profile:', err);
-    }
-  };
-
   const login = async (email, password) => {
     const { data, error } = await supabase.auth.signInWithPassword({
       email,
@@ -74,8 +82,11 @@ export function AuthProvider({ children }) {
     });
     if (error) throw error;
     if (data?.user) {
+      const loadedProfile = await fetchProfile(data.user.id, data.user);
+      if (!loadedProfile) {
+        throw new Error('ACCOUNT_DISABLED');
+      }
       setUser(data.user);
-      await fetchProfile(data.user.id, data.user);
     }
     return data;
   };
@@ -95,6 +106,7 @@ export function AuthProvider({ children }) {
         loading,
         login,
         logout,
+        signOut: logout,
         isAdmin: profile?.role === 'admin',
         isCashier: profile?.role === 'cashier',
       }}

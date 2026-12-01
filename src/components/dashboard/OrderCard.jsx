@@ -1,32 +1,33 @@
 import React from 'react';
 import { Clock, DollarSign, Check, X, AlertCircle } from 'lucide-react';
 import Badge from '../common/Badge';
-import Button from '../common/Button';
 import { formatPrice, formatDate } from '../../utils/formatters';
 
 export default function OrderCard({ order, onUpdateStatus, onUpdatePayment }) {
   const isPaid = order.payment_status === 'paid';
 
   return (
-    <div className="bg-white rounded-3xl border border-gray-100 shadow-xs hover:shadow-md transition-all p-5 space-y-4">
+    <div className="bg-[#14161b] hover:bg-[#181b22] rounded-3xl border border-white/5 hover:border-primary-500/30 transition-all p-5 space-y-4 shadow-xl">
       {/* Header */}
-      <div className="flex items-start justify-between pb-3 border-b border-gray-100">
+      <div className="flex items-start justify-between pb-3 border-b border-white/5 gap-2">
         <div>
-          <div className="flex items-center space-x-2 space-x-reverse">
-            <span className="text-lg font-black text-gray-900">
+          <div className="flex items-center flex-wrap gap-2">
+            <span className="text-lg font-black text-white">
               #{order.order_number || order.id?.slice(0, 6)}
             </span>
-            <span className="text-xs font-bold bg-orange-50 text-primary-700 px-2.5 py-0.5 rounded-full border border-orange-100">
-              طاولة {order.table_number}
-            </span>
+            {order.table_number && (
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-lg bg-primary-500/15 border border-primary-500/30 text-primary-400 text-xs font-black">
+                طاولة {order.table_number}
+              </span>
+            )}
           </div>
-          <span className="text-xs text-gray-400 mt-0.5 block flex items-center space-x-1 space-x-reverse">
+          <span className="text-xs text-gray-400 mt-1 flex items-center space-x-1 space-x-reverse">
             <Clock className="w-3 h-3 inline" />
             <span>{formatDate(order.created_at)}</span>
           </span>
         </div>
 
-        <div className="flex items-center space-x-2 space-x-reverse">
+        <div className="flex items-center space-x-1.5 space-x-reverse shrink-0">
           <Badge status={order.status} />
           <Badge status={order.payment_status} />
         </div>
@@ -35,24 +36,24 @@ export default function OrderCard({ order, onUpdateStatus, onUpdatePayment }) {
       {/* Order Items */}
       <div className="space-y-2 py-1 max-h-48 overflow-y-auto pr-1">
         {(order.order_items || []).map((item, idx) => (
-          <div key={item.id || idx} className="text-xs">
-            <div className="flex justify-between font-bold text-gray-800">
+          <div key={item.id || idx} className="text-xs border-b border-white/5 pb-2 last:border-0 last:pb-0">
+            <div className="flex justify-between font-bold text-white">
               <span>
                 {item.quantity}× {item.product_name}
               </span>
-              <span>{formatPrice(item.item_total)}</span>
+              <span className="text-primary-400">{formatPrice(item.item_total)}</span>
             </div>
             {item.order_item_options && item.order_item_options.length > 0 && (
-              <div className="pr-4 text-gray-400 space-y-0.5">
+              <div className="pr-4 text-gray-400 space-y-0.5 mt-0.5">
                 {item.order_item_options.map((opt, i) => (
-                  <span key={i} className="block">
+                  <span key={i} className="block text-[11px]">
                     + {opt.option_name}
                   </span>
                 ))}
               </div>
             )}
             {item.notes && (
-              <p className="pr-4 text-amber-600 font-medium italic mt-0.5">
+              <p className="pr-4 text-amber-400 font-medium italic mt-0.5">
                 ملاحظة: {item.notes}
               </p>
             )}
@@ -60,27 +61,27 @@ export default function OrderCard({ order, onUpdateStatus, onUpdatePayment }) {
         ))}
       </div>
 
-      {/* Order Notes */}
+      {/* Customer Notes */}
       {order.notes && (
-        <div className="p-2.5 bg-amber-50/60 rounded-xl border border-amber-100 text-xs text-amber-800">
+        <div className="p-3 bg-[#1e222b] rounded-2xl border border-white/5 text-xs text-amber-300">
           <span className="font-bold block mb-0.5">ملاحظات العميل:</span>
           {order.notes}
         </div>
       )}
 
       {/* Total & Payment Action */}
-      <div className="pt-3 border-t border-gray-100 flex items-center justify-between">
+      <div className="pt-3 border-t border-white/5 flex items-center justify-between">
         <div>
-          <span className="text-xs text-gray-400 block">الإجمالي:</span>
-          <span className="text-lg font-black text-primary-600">{formatPrice(order.total)}</span>
+          <span className="text-xs text-gray-400 block font-bold">الإجمالي:</span>
+          <span className="text-xl font-black text-primary-500">{formatPrice(order.total)}</span>
         </div>
 
         <button
           onClick={() => onUpdatePayment(order.id, isPaid ? 'unpaid' : 'paid')}
-          className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center space-x-1 space-x-reverse ${
+          className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all flex items-center space-x-1.5 space-x-reverse ${
             isPaid
-              ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-              : 'bg-rose-50 text-rose-700 hover:bg-rose-100'
+              ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/30'
+              : 'bg-rose-500/20 text-rose-400 border border-rose-500/30 hover:bg-rose-500/30'
           }`}
         >
           <DollarSign className="w-3.5 h-3.5" />
@@ -88,57 +89,35 @@ export default function OrderCard({ order, onUpdateStatus, onUpdatePayment }) {
         </button>
       </div>
 
-      {/* Fast Status Change Actions */}
-      <div className="pt-2 flex flex-wrap gap-1.5 border-t border-gray-100">
+      {/* Fast Status Change Actions: 2-Step Workflow (قبول الطلب -> تسليم الطلب) */}
+      <div className="pt-2 flex flex-wrap gap-2 border-t border-white/5">
         {order.status === 'pending' && (
-          <Button
-            size="sm"
-            variant="primary"
-            className="flex-1 text-xs font-bold"
+          <button
             onClick={() => onUpdateStatus(order.id, 'confirmed')}
+            className="flex-1 bg-primary-500 hover:bg-primary-600 text-white text-xs font-black py-2.5 px-3 rounded-xl transition-all active:scale-95 shadow-md shadow-primary-500/20 flex items-center justify-center space-x-1.5 space-x-reverse"
           >
-            قبول الطلب
-          </Button>
+            <Check className="w-3.5 h-3.5" />
+            <span>قبول الطلب</span>
+          </button>
         )}
-        {order.status === 'confirmed' && (
-          <Button
-            size="sm"
-            variant="primary"
-            className="flex-1 text-xs font-bold"
-            onClick={() => onUpdateStatus(order.id, 'preparing')}
-          >
-            بدء التحضير
-          </Button>
-        )}
-        {order.status === 'preparing' && (
-          <Button
-            size="sm"
-            variant="success"
-            className="flex-1 text-xs font-bold"
-            onClick={() => onUpdateStatus(order.id, 'ready')}
-          >
-            جاهز للاستلام
-          </Button>
-        )}
-        {order.status === 'ready' && (
-          <Button
-            size="sm"
-            variant="secondary"
-            className="flex-1 text-xs font-bold bg-slate-800 text-white hover:bg-slate-900"
+
+        {(order.status === 'confirmed' || order.status === 'preparing' || order.status === 'ready') && (
+          <button
             onClick={() => onUpdateStatus(order.id, 'completed')}
+            className="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-black py-2.5 px-3 rounded-xl transition-all active:scale-95 shadow-md shadow-emerald-500/20 flex items-center justify-center space-x-1.5 space-x-reverse"
           >
-            تم التسليم
-          </Button>
+            <Check className="w-3.5 h-3.5" />
+            <span>تسليم الطلب</span>
+          </button>
         )}
+
         {order.status !== 'completed' && order.status !== 'cancelled' && (
-          <Button
-            size="sm"
-            variant="danger"
-            className="text-xs"
+          <button
             onClick={() => onUpdateStatus(order.id, 'cancelled')}
+            className="px-3 py-2.5 bg-[#20242e] hover:bg-rose-500/20 text-gray-400 hover:text-rose-400 text-xs font-bold rounded-xl border border-white/5 transition-colors"
           >
             إلغاء
-          </Button>
+          </button>
         )}
       </div>
     </div>
