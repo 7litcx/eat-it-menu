@@ -6,7 +6,7 @@ import {
   ChefHat,
   AlertCircle,
   CheckCircle2,
-  Sparkles,
+  ConciergeBell,
   XCircle,
 } from 'lucide-react';
 import { ordersService } from '../../services/orders.service';
@@ -15,7 +15,7 @@ import LoadingSpinner from '../../components/common/LoadingSpinner';
 const ORDER_STEPS = [
   { key: 'received', label: 'تم الاستلام', Icon: CheckCircle2 },
   { key: 'preparing', label: 'قيد التحضير', Icon: ChefHat },
-  { key: 'ready', label: 'جاهز', Icon: Sparkles },
+  { key: 'ready', label: 'جاهز', Icon: ConciergeBell },
 ];
 
 function getOrderStage(status) {
@@ -196,7 +196,7 @@ export default function OrderPage() {
             ) : isPreparing ? (
               <ChefHat className="w-10 h-10 stroke-[2.5]" />
             ) : isReady ? (
-              <Sparkles className="w-10 h-10 stroke-[2.5]" />
+              <ConciergeBell className="w-10 h-10 stroke-[2.5]" />
             ) : (
               <Check className="w-10 h-10 stroke-[3.5]" />
             )}
