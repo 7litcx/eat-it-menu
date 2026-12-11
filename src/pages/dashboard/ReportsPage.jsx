@@ -320,12 +320,12 @@ export default function ReportsPage() {
                           </td>
                           <td className="py-3 px-4 whitespace-nowrap">
                             <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                              o.status === 'completed' ? 'bg-emerald-500/15 text-emerald-400' :
-                              (o.status === 'confirmed' || o.status === 'preparing' || o.status === 'ready') ? 'bg-blue-500/15 text-blue-400' :
-                              'bg-orange-500/15 text-orange-400'
+                              (o.status === 'completed' || o.status === 'ready') ? 'bg-emerald-500/15 text-emerald-400' :
+                              (o.status === 'confirmed' || o.status === 'preparing') ? 'bg-primary-500/15 text-primary-400' :
+                              'bg-amber-500/15 text-amber-400'
                             }`}>
-                              {o.status === 'completed' ? 'تم تسليم الطلب' :
-                               (o.status === 'confirmed' || o.status === 'preparing' || o.status === 'ready') ? 'تم قبول الطلب' : 'طلب جديد'}
+                              {(o.status === 'completed' || o.status === 'ready') ? 'جاهز' :
+                               (o.status === 'confirmed' || o.status === 'preparing') ? 'قيد التحضير' : 'تم الاستلام'}
                             </span>
                           </td>
                           <td className="py-3 px-4 whitespace-nowrap">

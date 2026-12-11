@@ -1,12 +1,12 @@
 import React from 'react';
 
 const statusConfigs = {
-  // Order status
-  pending: { label: 'طلب جديد', bg: 'bg-amber-500/15', text: 'text-amber-400', border: 'border-amber-500/25' },
-  confirmed: { label: 'تم قبول الطلب', bg: 'bg-blue-500/15', text: 'text-blue-400', border: 'border-blue-500/25' },
-  preparing: { label: 'تم قبول الطلب', bg: 'bg-blue-500/15', text: 'text-blue-400', border: 'border-blue-500/25' },
-  ready: { label: 'تم قبول الطلب', bg: 'bg-blue-500/15', text: 'text-blue-400', border: 'border-blue-500/25' },
-  completed: { label: 'تم تسليم الطلب', bg: 'bg-emerald-500/15', text: 'text-emerald-400', border: 'border-emerald-500/25' },
+  // Order status (Unified with Customer View)
+  pending: { label: 'تم الاستلام', bg: 'bg-amber-500/15', text: 'text-amber-400', border: 'border-amber-500/25' },
+  confirmed: { label: 'قيد التحضير', bg: 'bg-primary-500/15', text: 'text-primary-400', border: 'border-primary-500/30' },
+  preparing: { label: 'قيد التحضير', bg: 'bg-primary-500/15', text: 'text-primary-400', border: 'border-primary-500/30' },
+  ready: { label: 'جاهز', bg: 'bg-emerald-500/15', text: 'text-emerald-400', border: 'border-emerald-500/25' },
+  completed: { label: 'جاهز', bg: 'bg-emerald-500/15', text: 'text-emerald-400', border: 'border-emerald-500/25' },
   cancelled: { label: 'ملغي', bg: 'bg-rose-500/15', text: 'text-rose-400', border: 'border-rose-500/25' },
 
   // Payment status

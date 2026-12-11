@@ -63,15 +63,15 @@ function styleDataRow(row, isAlternate = false, alignments = []) {
 function getArabicStatus(status) {
   switch (status) {
     case 'completed':
-      return 'تم تسليم الطلب';
-    case 'confirmed':
     case 'ready':
+      return 'جاهز';
+    case 'confirmed':
     case 'preparing':
-      return 'تم قبول الطلب';
+      return 'قيد التحضير';
     case 'cancelled':
       return 'ملغي';
     default:
-      return 'طلب جديد';
+      return 'تم الاستلام';
   }
 }
 

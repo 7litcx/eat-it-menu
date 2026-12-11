@@ -7,10 +7,26 @@ import { useNotification } from '../../contexts/NotificationContext';
 
 const STATUS_FILTERS = [
   { key: 'all', label: 'جميع الحالات' },
-  { key: 'pending', label: 'طلب جديد' },
-  { key: 'confirmed', label: 'تم قبول الطلب' },
-  { key: 'completed', label: 'تم تسليم الطلب' },
+  { key: 'pending', label: 'تم الاستلام' },
+  { key: 'confirmed', label: 'قيد التحضير' },
+  { key: 'completed', label: 'جاهز' },
 ];
+
+const STATUS_ARABIC_MAP = {
+  pending: 'تم الاستلام',
+  confirmed: 'قيد التحضير',
+  preparing: 'قيد التحضير',
+  ready: 'جاهز',
+  completed: 'جاهز',
+  cancelled: 'ملغي',
+};
+
+function matchesStatusFilter(orderStatus, filterKey) {
+  if (filterKey === 'all') return true;
+  if (filterKey === 'confirmed') return orderStatus === 'confirmed' || orderStatus === 'preparing';
+  if (filterKey === 'completed') return orderStatus === 'completed' || orderStatus === 'ready';
+  return orderStatus === filterKey;
+}
 
 const PAYMENT_FILTERS = [
   { key: 'all', label: 'الكل' },
@@ -76,21 +92,37 @@ export default function OrdersPage() {
 
     // Subscribe to realtime orders
     const unsubscribe = ordersService.subscribeToOrders(
-      (newOrder) => {
+      async (newOrder) => {
         if (newOrder.status !== 'cancelled') {
           if (soundEnabled) playOrderChime();
           notify.info(
             `طلب جديد رقم #${newOrder.order_number} (طاولة ${newOrder.table_number})`,
             'وصل طلب جديد!'
           );
-          setOrders((prev) => [newOrder, ...prev.filter((o) => o.id !== newOrder.id)]);
+          let fullOrder = newOrder;
+          try {
+            const fetched = await ordersService.getOrderById(newOrder.id);
+            if (fetched) fullOrder = fetched;
+          } catch {
+            // fallback to payload
+          }
+          setOrders((prev) => {
+            if (!matchesStatusFilter(fullOrder.status, selectedStatus)) return prev;
+            if (selectedPayment !== 'all' && fullOrder.payment_status !== selectedPayment) return prev;
+            return [fullOrder, ...prev.filter((o) => o.id !== fullOrder.id)];
+          });
         }
       },
       (updatedOrder) => {
         setOrders((prev) =>
           prev
             .map((o) => (o.id === updatedOrder.id ? { ...o, ...updatedOrder } : o))
-            .filter((o) => o.status !== 'cancelled')
+            .filter(
+              (o) =>
+                o.status !== 'cancelled' &&
+                matchesStatusFilter(o.status, selectedStatus) &&
+                (selectedPayment === 'all' || o.payment_status === selectedPayment)
+            )
         );
       }
     );
@@ -106,9 +138,14 @@ export default function OrdersPage() {
       setOrders((prev) =>
         prev
           .map((o) => (o.id === orderId ? { ...o, status: newStatus } : o))
-          .filter((o) => o.status !== 'cancelled')
+          .filter(
+            (o) =>
+              o.status !== 'cancelled' &&
+              matchesStatusFilter(o.status, selectedStatus)
+          )
       );
-      notify.success('تم تحديث حالة الطلب بنجاح');
+      const label = STATUS_ARABIC_MAP[newStatus] || newStatus;
+      notify.success(`تم تحديث حالة الطلب إلى "${label}"`);
     } catch (err) {
       console.error('Failed to update order status:', err);
       notify.error('تعذر تحديث حالة الطلب');

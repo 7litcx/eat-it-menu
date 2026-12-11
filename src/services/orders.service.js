@@ -77,7 +77,11 @@ export const ordersService = {
       .order('created_at', { ascending: false })
       .limit(limit);
 
-    if (status && status !== 'all') {
+    if (status === 'confirmed') {
+      query = query.in('status', ['confirmed', 'preparing']);
+    } else if (status === 'completed') {
+      query = query.in('status', ['completed', 'ready']);
+    } else if (status && status !== 'all') {
       query = query.eq('status', status);
     }
     if (paymentStatus && paymentStatus !== 'all') {
@@ -97,8 +101,10 @@ export const ordersService = {
       status,
       updated_at: new Date().toISOString(),
     };
-    if (status === 'completed') {
+    if (status === 'completed' || status === 'ready') {
       updates.completed_at = new Date().toISOString();
+    } else {
+      updates.completed_at = null;
     }
 
     const { data, error } = await supabase

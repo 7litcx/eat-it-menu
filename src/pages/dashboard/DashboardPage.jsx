@@ -217,17 +217,17 @@ export default function DashboardPage() {
                     )}
                   </div>
                   <div className={`text-[11px] font-black px-2.5 py-1 rounded-full border ${
-                    ord.status === 'completed'
+                    ord.status === 'completed' || ord.status === 'ready'
                       ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
-                      : ord.status === 'confirmed' || ord.status === 'preparing' || ord.status === 'ready'
-                      ? 'bg-blue-500/15 text-blue-400 border-blue-500/30'
+                      : ord.status === 'confirmed' || ord.status === 'preparing'
+                      ? 'bg-primary-500/15 text-primary-400 border-primary-500/30'
                       : 'bg-amber-500/15 text-amber-400 border-amber-500/30'
                   }`}>
-                    {ord.status === 'completed'
-                      ? 'تم تسليم الطلب'
-                      : ord.status === 'confirmed' || ord.status === 'preparing' || ord.status === 'ready'
-                      ? 'تم قبول الطلب'
-                      : 'طلب جديد'}
+                    {ord.status === 'completed' || ord.status === 'ready'
+                      ? 'جاهز'
+                      : ord.status === 'confirmed' || ord.status === 'preparing'
+                      ? 'قيد التحضير'
+                      : 'تم الاستلام'}
                   </div>
                 </div>
 
