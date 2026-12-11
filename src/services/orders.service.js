@@ -156,4 +156,24 @@ export const ordersService = {
       supabase.removeChannel(channel);
     };
   },
+
+  /**
+   * Realtime subscription for a specific customer order ID
+   */
+  subscribeToOrderById(orderId, onUpdateOrder) {
+    const channel = supabase
+      .channel(`order-track-${orderId}`)
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'orders', filter: `id=eq.${orderId}` },
+        (payload) => {
+          if (onUpdateOrder) onUpdateOrder(payload.new);
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  },
 };
